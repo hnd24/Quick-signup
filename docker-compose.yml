@@ -1,0 +1,15 @@
+services:
+  quick-signup:
+    build: .
+    container_name: quick-signup
+    env_file: .env
+    environment:
+      # Lấy từ .env; trống thì start.sh / start.bat tự điền IP LAN của máy
+      - PUBLIC_URL=${PUBLIC_URL:-}
+    ports:
+      - "${PORT:-8080}:8080"
+    volumes:
+      # Dữ liệu đăng ký ghi ra thư mục data/ trên máy thật — xoá container không mất
+      - ./data:/app/data
+      - ./units.txt:/app/units.txt:ro
+    restart: unless-stopped

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng ký tài khoản aibot</title>
+<style>
+  :root { --c: #1d4ed8; --err: #b91c1c; --ok: #15803d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; color: #111827; }
+  main { max-width: 440px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card { background: #fff; border-radius: 14px; padding: 22px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h1 { font-size: 21px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 14px; color: #6b7280; font-size: 14px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  label .opt { font-weight: 400; color: #6b7280; }
+  input, select { width: 100%; font-size: 16px; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 9px; background: #fff; color: inherit; }
+  input:focus, select:focus { outline: 2px solid var(--c); border-color: transparent; }
+  input[readonly] { background: #f3f4f6; color: #374151; font-weight: 600; letter-spacing: .3px; }
+  .bad { border-color: var(--err) !important; }
+  .hint { font-size: 12.5px; color: #6b7280; margin-top: 5px; }
+  .field-err { font-size: 13px; color: var(--err); margin-top: 5px; }
+  button.submit { width: 100%; margin-top: 22px; font-size: 16px; font-weight: 600; padding: 13px; border: 0; border-radius: 10px; background: var(--c); color: #fff; }
+  button.submit:disabled { opacity: .6; }
+  .msg { margin-top: 14px; font-size: 14px; color: var(--err); }
+  .done h2 { color: var(--ok); font-size: 20px; margin: 0 0 12px; text-align: center; }
+  .cred { border: 2px dashed var(--ok); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  .cred div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 15px; }
+  .cred b { font-size: 19px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .note { font-size: 13.5px; color: #374151; line-height: 1.5; }
+  .combo { position: relative; }
+  .combo input { padding-right: 38px; }
+  .combo .arrow { position: absolute; right: 4px; top: 4px; width: 34px; height: 38px; border: 0; background: none; color: #6b7280; font-size: 14px; }
+  .combo ul { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px 0; list-style: none; background: #fff; border: 1px solid #d1d5db; border-radius: 9px; box-shadow: 0 6px 18px rgba(0,0,0,.12); max-height: 260px; overflow-y: auto; }
+  .combo li { padding: 10px 12px; font-size: 15px; cursor: pointer; }
+  .combo li:active, .combo li.active { background: #eff6ff; }
+  .combo li.empty { color: #6b7280; font-size: 13.5px; cursor: default; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="title">Đăng ký tài khoản aibot</h1>
+    <p class="sub" id="sub">Đang tải…</p>
+
+    <form id="form" novalidate hidden>
+      <label for="name">Họ và tên</label>
+      <input id="name" autocomplete="name" maxlength="100" placeholder="Nguyễn Văn An">
+      <div class="field-err" data-for="name"></div>
+
+      <label for="unit">Đơn vị</label>
+      <div class="combo">
+        <input id="unit" maxlength="200" autocomplete="off" placeholder="Chọn hoặc gõ tên đơn vị" role="combobox" aria-expanded="false">
+        <button type="button" class="arrow" id="unit-arrow" tabindex="-1" aria-label="Mở danh sách">▼</button>
+        <ul id="unit-list" hidden></ul>
+      </div>
+      <div class="hint">Không có trong danh sách thì cứ gõ tên đơn vị của bạn.</div>
+      <div class="field-err" data-for="unit"></div>
+
+      <label for="position">Chức vụ <span class="opt">(không bắt buộc)</span></label>
+      <input id="position" maxlength="150">
+
+      <label for="phone">Số điện thoại <span class="opt">(không bắt buộc)</span></label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
+      <div class="field-err" data-for="phone"></div>
+
+      <label for="email">Email <span class="opt" id="email-opt" hidden>(không bắt buộc)</span></label>
+      <input id="email" type="email" autocomplete="email" autocapitalize="none" maxlength="200">
+      <div class="field-err" data-for="email"></div>
+
+      <label for="password">Mật khẩu mặc định</label>
+      <input id="password" readonly tabindex="-1">
+      <div class="hint">Mật khẩu do hệ thống cấp. Vui lòng đổi mật khẩu sau lần đăng nhập đầu tiên.</div>
+
+      <button class="submit" id="submit" type="submit">Đăng ký</button>
+      <div class="msg" id="msg"></div>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <h2 id="done-title">Đăng ký thành công</h2>
+      <p class="note">Vui lòng <b>chụp màn hình</b> hoặc ghi lại thông tin đăng nhập dưới đây:</p>
+      <div class="cred">
+        <div><span>Tên đăng nhập</span><b id="done-user"></b></div>
+        <div><span>Mật khẩu</span><b id="done-pass"></b></div>
+      </div>
+      <p class="note">Tài khoản sẽ được kích hoạt sau khi ban tổ chức xử lý. Khi đăng nhập lần đầu, hãy đổi mật khẩu.</p>
+    </div>
+  </div>
+</main>
+<script>
+  const code = new URLSearchParams(location.search).get("code") || "";
+  const $ = (id) => document.getElementById(id);
+  const form = $("form");
+  const GENERIC = "Có lỗi xảy ra, vui lòng thử lại.";
+  let emailRequired = true;
+  const OTHER_UNIT = "__other__";
+  let units = [];
+
+  // Bỏ dấu + chữ thường để tìm không phân biệt dấu
+  const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim();
+
+  // Hiện danh sách đơn vị, lọc theo chữ đang gõ
+  function showUnits(filter) {
+    const q = fold(filter || "");
+    const items = units.filter((u) => !q || fold(u.label).includes(q));
+    const list = $("unit-list");
+    list.innerHTML = "";
+    for (const u of items) {
+      const li = document.createElement("li");
+      li.textContent = u.label;
+      li.onmousedown = (e) => e.preventDefault();
+      li.onclick = () => { $("unit").value = u.label; hideUnits(); };
+      list.appendChild(li);
+    }
+    if (!items.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "Không có trong danh sách — giữ nguyên tên bạn gõ.";
+      list.appendChild(li);
+    }
+    list.hidden = false;
+    $("unit").setAttribute("aria-expanded", "true");
+  }
+  function hideUnits() {
+    $("unit-list").hidden = true;
+    $("unit").setAttribute("aria-expanded", "false");
+  }
+  $("unit").addEventListener("focus", () => showUnits(""));
+  $("unit").addEventListener("input", () => showUnits($("unit").value));
+  $("unit").addEventListener("blur", () => setTimeout(hideUnits, 150));
+  $("unit-arrow").onclick = () => {
+    if ($("unit-list").hidden) { $("unit").focus(); showUnits(""); } else hideUnits();
+  };
+
+  // Tên gõ trùng một đơn vị trong danh sách (không phân biệt dấu) thì dùng đơn vị đó, khác thì gửi dạng tự nhập
+  function resolveUnit(text) {
+    const hit = units.find((u) => fold(u.label) === fold(text) || fold(u.value) === fold(text));
+    return hit ? { unit: hit.value, unit_other: "" } : { unit: OTHER_UNIT, unit_other: text };
+  }
+
+  function clearErrors() {
+    document.querySelectorAll(".field-err").forEach((e) => (e.textContent = ""));
+    document.querySelectorAll(".bad").forEach((e) => e.classList.remove("bad"));
+    $("msg").textContent = "";
+  }
+
+  function fieldError(field, text) {
+    const box = document.querySelector(`.field-err[data-for="${field}"]`);
+    if (!box) return false;
+    box.textContent = text;
+    $(field).classList.add("bad");
+    $(field).focus();
+    return true;
+  }
+
+  // Tải cấu hình đợt đăng ký: tiêu đề, danh sách đơn vị, mật khẩu mặc định
+  fetch(`/api/status?code=${encodeURIComponent(code)}`)
+    .then((r) => r.json())
+    .then((s) => {
+      if (!s.open) { $("sub").textContent = s.message; return; }
+      $("title").textContent = s.title;
+      document.title = s.title;
+      $("sub").textContent = "Điền thông tin bên dưới. Tên đăng nhập sẽ được tạo tự động.";
+      $("password").value = s.password;
+      emailRequired = s.email_required;
+      $("email-opt").hidden = emailRequired;
+      units = s.units;
+      form.hidden = false;
+    })
+    .catch((e) => { console.error(e); $("sub").textContent = GENERIC; });
+
+  form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    clearErrors();
+    const unitText = $("unit").value.trim();
+    const data = {
+      code,
+      name: $("name").value.trim(),
+      ...resolveUnit(unitText),
+      position: $("position").value.trim(),
+      phone: $("phone").value.trim(),
+      email: $("email").value.trim(),
+    };
+    if (!data.name) return fieldError("name", "Vui lòng nhập họ và tên.");
+    if (!unitText) return fieldError("unit", "Vui lòng chọn hoặc nhập đơn vị.");
+    if (emailRequired && !data.email) return fieldError("email", "Vui lòng nhập email.");
+
+    $("submit").disabled = true;
+    $("submit").textContent = "Đang gửi…";
+    try {
+      const r = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const body = await r.json().catch(() => ({}));
+      if (r.ok && body.username) {
+        form.hidden = true;
+        $("sub").hidden = true;
+        $("done-user").textContent = body.username;
+        $("done-pass").textContent = body.password;
+        if (body.duplicate) $("done-title").textContent = "Bạn đã đăng ký trước đó";
+        $("done").hidden = false;
+        return;
+      }
+      console.error("register failed", r.status, body);
+      const text = typeof body.detail === "string" ? body.detail : GENERIC;
+      const field = body.field === "unit_other" ? "unit" : body.field;
+      if (!(field && fieldError(field, text))) $("msg").textContent = text;
+    } catch (e) {
+      console.error(e);
+      $("msg").textContent = GENERIC;
+    } finally {
+      $("submit").disabled = false;
+      $("submit").textContent = "Đăng ký";
+    }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.venv
+.git
+data
+.env
+units.txt
+existing_usernames.txt
+__pycache__

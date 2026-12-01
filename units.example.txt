@@ -1,0 +1,9 @@
+# Mỗi dòng một đơn vị, ghi ĐƯỜNG DẪN ĐẦY ĐỦ đúng như trên hệ thống, các cấp cách nhau bằng " / ".
+# Form chỉ hiện tên cấp cuối; file Excel ghi nguyên đường dẫn để chức năng nhập Excel khớp đúng tổ chức.
+# Dòng bắt đầu bằng # bị bỏ qua.
+# Viết tắt dùng làm hậu tố tên đăng nhập: tự sinh từ chữ đầu mỗi từ (Văn phòng Cơ quan → vpcq);
+# muốn tự đặt thì ghi sau dấu |, vd: Cơ quan A / Phòng Tổ chức | ptc
+Cơ quan A
+Cơ quan A / Văn phòng
+Cơ quan A / Phòng Tổ chức | ptc
+Cơ quan A / Phòng Kế hoạch

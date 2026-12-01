@@ -1,0 +1,2 @@
+# (Không bắt buộc) Tên đăng nhập ĐÃ CÓ trên hệ thống, mỗi dòng một tên — tool sẽ né khi sinh tên mới.
+# Đổi tên thành existing_usernames.txt để dùng.
